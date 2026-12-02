@@ -31,8 +31,8 @@ Packages: `provider` (sharing the list between screens), `shared_preferences` (s
 You need the [Flutter SDK](https://docs.flutter.dev/get-started/install) 3.47 or newer.
 
 ```bash
-git clone <repository URL>
-cd <repository folder>
+git clone https://github.com/charbelS01/PocketPantry-Final.git
+cd PocketPantry-Final
 flutter pub get
 flutter run
 ```
@@ -49,11 +49,11 @@ Test barcodes: `3017624010701` → *Nutella* (found), `0000000000017` → *Produ
 flutter test
 ```
 
-51 tests in [`test/`](test), all passing:
+54 tests in [`test/`](test), all passing:
 
 - **Status rule:** daysLeft −1 → Expired, 0 → Soon, 5 (threshold) → Soon, 6 (threshold + 1) → OK.
 - **Sort rule:** fewest days left first; the same day is sorted A–Z (tie-break).
-- **Also covered:** form validation, the barcode lookup (found, not found, no connection), saving after a restart, and the screens themselves (add, edit, delete).
+- **Also covered:** form validation, the barcode lookup (found, not found, no connection), saving after a restart, and the screens themselves (add, edit, delete, a double tap on Save).
 
 ## Screenshots
 
