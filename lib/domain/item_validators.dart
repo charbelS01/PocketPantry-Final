@@ -36,19 +36,4 @@ abstract final class ItemValidators {
     if (value == null) return 'Choose where it is stored';
     return null;
   }
-
-  static const int maxBarcodeLength = 14;
-
-  /// The barcode is optional, but if typed it must be digits only.
-  static String? barcode(String? value) {
-    final text = value?.trim() ?? '';
-    if (text.isEmpty) return null;
-    if (!RegExp(r'^\d+$').hasMatch(text)) {
-      return 'A barcode contains digits only';
-    }
-    if (text.length > maxBarcodeLength) {
-      return 'A barcode has at most $maxBarcodeLength digits';
-    }
-    return null;
-  }
 }

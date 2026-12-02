@@ -69,17 +69,4 @@ void main() {
       ]);
     });
   });
-
-  group('barcode', () {
-    test('is optional', () {
-      expect(ItemValidators.barcode(''), isNull);
-      expect(ItemValidators.barcode(null), isNull);
-    });
-
-    test('must be digits only', () {
-      expect(ItemValidators.barcode('3017624010701'), isNull);
-      expect(ItemValidators.barcode('30176abc'), isNotNull);
-      expect(ItemValidators.barcode('1' * 15), isNotNull);
-    });
-  });
 }

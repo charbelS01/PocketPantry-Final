@@ -1,7 +1,5 @@
-import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 /// The three possible answers of a barcode lookup.
@@ -47,11 +45,8 @@ class BarcodeLookupService {
       final response = await _client
           .get(
             urlFor(barcode.trim()),
-            // Open Food Facts asks apps to identify themselves. Browsers do
-            // not allow scripts to set this header, so skip it on the web.
-            headers: kIsWeb
-                ? null
-                : const {'User-Agent': 'PocketPantry/1.0 (student project)'},
+            // Open Food Facts asks apps to identify themselves.
+            headers: const {'User-Agent': 'PocketPantry/1.0 (student project)'},
           )
           .timeout(timeout);
 
@@ -75,6 +70,4 @@ class BarcodeLookupService {
       return const LookupFailed();
     }
   }
-
-  void dispose() => _client.close();
 }
