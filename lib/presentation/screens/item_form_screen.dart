@@ -35,6 +35,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late StorageLocation? _location = widget.initial?.location;
 
   bool _lookingUp = false;
+
+  /// True while the item is being saved, so a second tap on Save does
+  /// not add it twice.
+  bool _saving = false;
   String? _lookupMessage;
 
   bool get _isAdding => widget.initial == null;
@@ -92,8 +96,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     // Nothing is saved until every field is valid.
     if (!_formKey.currentState!.validate()) return;
+    setState(() => _saving = true); // also disables the Save button
 
     final controller = context.read<PantryController>();
     final barcode = _barcodeController.text.trim();
@@ -270,7 +276,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
             const SizedBox(height: 32),
 
             FilledButton.icon(
-              onPressed: _save,
+              onPressed: _saving ? null : _save,
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
               ),

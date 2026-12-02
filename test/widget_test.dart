@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:pocket_pantry/app.dart';
 import 'package:pocket_pantry/data/barcode_lookup_service.dart';
 import 'package:pocket_pantry/data/local_pantry_repository.dart';
+import 'package:pocket_pantry/data/pantry_repository.dart';
 import 'package:pocket_pantry/domain/expiry_status.dart';
 import 'package:pocket_pantry/domain/pantry_item.dart';
 import 'package:pocket_pantry/domain/storage_location.dart';
@@ -42,21 +43,34 @@ MockClient fakeServer({String? productName, bool offline = false}) =>
       );
     });
 
+/// Storage that takes 200 ms to save, like a slow phone.
+class SlowRepository implements PantryRepository {
+  @override
+  Future<List<PantryItem>> loadItems() async => [];
+
+  @override
+  Future<void> saveItems(List<PantryItem> items) =>
+      Future.delayed(const Duration(milliseconds: 200));
+}
+
 /// Starts the app on a phone-sized screen, with a frozen "today",
 /// fake storage and a fake web service.
 Future<PantryController> startApp(
   WidgetTester tester, {
   List<PantryItem> items = const [],
   http.Client? server,
+  PantryRepository? repository,
 }) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 
-  SharedPreferences.setMockInitialValues({});
-  final prefs = await SharedPreferences.getInstance();
-  final repository = LocalPantryRepository(prefs);
-  await repository.saveItems(items);
+  if (repository == null) {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    repository = LocalPantryRepository(prefs);
+    await repository.saveItems(items);
+  }
 
   final controller = PantryController(
     repository: repository,
@@ -176,6 +190,31 @@ void main() {
     final saved = await controller.repository.loadItems();
     expect(saved.single.name, 'Yogurt');
     expect(saved.single.location, StorageLocation.fridge);
+  });
+
+  testWidgets('tapping Save twice quickly saves the item once', (tester) async {
+    final controller = await startApp(tester, repository: SlowRepository());
+
+    await tester.tap(find.text('Add item'));
+    await tester.pumpAndSettle();
+    await tester.enterText(nameField, 'Yogurt');
+    await tester.tap(find.text('Expiry date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('5'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Storage location'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fridge').last);
+    await tester.pumpAndSettle();
+
+    // Two taps before the screen has had time to close.
+    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(controller.count, 1);
+    expect(find.text('PocketPantry (1)'), findsOneWidget);
   });
 
   group('barcode lookup', () {
