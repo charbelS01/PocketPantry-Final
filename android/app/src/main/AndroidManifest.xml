@@ -32,6 +32,12 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Draw with Skia instead of Impeller. On the Android emulator,
+             Impeller's OpenGL backend does not smooth the edges of rounded
+             shapes, so pills and text fields look jagged. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
