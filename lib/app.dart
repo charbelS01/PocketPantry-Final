@@ -39,6 +39,7 @@ class PocketPantryApp extends StatelessWidget {
 const _background = Color(0xFFEFF3F9);
 const _accent = Color(0xFF1E62E6);
 const _text = Color(0xFF0E1525);
+const _fieldOutline = Color(0xFFD3DAE6);
 
 /// Material 3 theme built from the blue accent, with white rounded cards
 /// and rounded text fields.
@@ -71,6 +72,13 @@ ThemeData _theme() {
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+      // A light outline when the field is not in use: a thin dark line
+      // makes the rounded corners look uneven. Focus (blue) and errors
+      // (red) keep their colors.
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: _fieldOutline),
+      ),
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: _accent,

@@ -140,6 +140,9 @@ class ItemDetailScreen extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                     foregroundColor: theme.colorScheme.error,
+                    side: BorderSide(
+                      color: theme.colorScheme.error.withValues(alpha: 0.4),
+                    ),
                   ),
                   icon: const Icon(Icons.delete),
                   label: const Text('Delete'),

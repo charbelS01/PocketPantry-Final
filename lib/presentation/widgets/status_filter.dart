@@ -22,14 +22,16 @@ class StatusFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A white rounded bar with a soft shadow.
+    // A white capsule with a soft shadow. Bar and pills are both
+    // StadiumBorder (fully round ends), so with the 5 px padding their
+    // curves follow each other and the white gap is even all around.
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
+      decoration: const ShapeDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: const [
+        shape: StadiumBorder(),
+        shadows: [
           BoxShadow(
             color: Color(0x141B2A4A),
             blurRadius: 16,
@@ -92,9 +94,9 @@ class _FilterButton extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: selected ? color : Colors.transparent,
-            borderRadius: BorderRadius.circular(25),
+            shape: const StadiumBorder(),
           ),
           child: Column(
             children: [
