@@ -134,8 +134,11 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 Expanded(
                   child: TextFormField(
                     controller: _barcodeController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Barcode (optional)',
+                      // "Product found", "Product not found" or
+                      // "No connection, try again", under the field.
+                      helperText: _lookupMessage,
                     ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -157,11 +160,6 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 ),
               ],
             ),
-            if (_lookupMessage != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(_lookupMessage!),
-              ),
             const SizedBox(height: 16),
 
             // Name: required, at most 40 characters.

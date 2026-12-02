@@ -196,6 +196,27 @@ void main() {
       expect(find.text('Product found'), findsOneWidget);
     });
 
+    testWidgets('the other fields keep their errors after a lookup', (
+      tester,
+    ) async {
+      await startApp(tester, server: fakeServer(productName: 'Nutella'));
+      await tester.tap(find.text('Add item'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose an expiry date'), findsOneWidget);
+
+      await tester.enterText(barcodeField, '3017624010701');
+      await tester.pump();
+      await tester.tap(find.text('Look up'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Product found'), findsOneWidget);
+      expect(find.text('Name is required'), findsNothing); // name filled
+      expect(find.text('Choose an expiry date'), findsOneWidget);
+      expect(find.text('Choose where it is stored'), findsOneWidget);
+    });
+
     testWidgets('not found → "Product not found"', (tester) async {
       await lookUp(tester, fakeServer());
       expect(find.text('Product not found'), findsOneWidget);
