@@ -37,7 +37,7 @@ class PantryController extends ChangeNotifier {
 
   int daysLeftOf(PantryItem item) => daysLeft(item.expiryDate, today);
 
-  /// How many items have each status (for the filter chips).
+  /// How many items have each status (for the filter bar).
   Map<ExpiryStatus, int> get statusCounts {
     final counts = {for (final status in ExpiryStatus.values) status: 0};
     for (final item in _items) {
