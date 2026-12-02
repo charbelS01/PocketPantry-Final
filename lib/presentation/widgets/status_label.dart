@@ -10,7 +10,7 @@ class StatusLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = statusColor(status, Theme.of(context).brightness);
+    final color = statusColor(status);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -26,14 +26,11 @@ class StatusLabel extends StatelessWidget {
   }
 }
 
-/// Darker shades on a light background and lighter shades on a dark one,
-/// so the word stays easy to read in both themes.
-Color statusColor(ExpiryStatus status, Brightness brightness) {
-  final isDark = brightness == Brightness.dark;
+/// Expired red, Soon amber, OK green.
+Color statusColor(ExpiryStatus status) {
   return switch (status) {
-    ExpiryStatus.expired => isDark ? Colors.red.shade300 : Colors.red.shade700,
-    ExpiryStatus.soon =>
-      isDark ? Colors.amber.shade300 : Colors.orange.shade800,
-    ExpiryStatus.ok => isDark ? Colors.green.shade300 : Colors.green.shade700,
+    ExpiryStatus.expired => const Color(0xFFC81E1E),
+    ExpiryStatus.soon => const Color(0xFFB45309),
+    ExpiryStatus.ok => const Color(0xFF15803D),
   };
 }

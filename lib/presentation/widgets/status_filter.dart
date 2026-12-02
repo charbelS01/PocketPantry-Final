@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/expiry_status.dart';
 import 'status_label.dart';
 
-/// Four tiles above the list: All, Expired, Soon and OK, each with its
+/// The filter bar above the list: All, Expired, Soon and OK, each with its
 /// count. Tapping one shows only those items; the order always stays Rule B.
 class StatusFilter extends StatelessWidget {
   const StatusFilter({
@@ -22,43 +22,52 @@ class StatusFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+    // A white rounded bar with a soft shadow.
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x141B2A4A),
+            blurRadius: 16,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
       child: Row(
         children: [
           Expanded(
-            child: _FilterTile(
+            child: _FilterButton(
               label: 'All',
               count: total,
-              color: theme.colorScheme.primary,
+              color: Theme.of(context).colorScheme.primary,
               selected: selected == null,
               onTap: () => onChanged(null),
             ),
           ),
-          for (final status in ExpiryStatus.values) ...[
-            const SizedBox(width: 8),
+          for (final status in ExpiryStatus.values)
             Expanded(
-              child: _FilterTile(
+              child: _FilterButton(
                 label: status.label,
                 count: counts[status] ?? 0,
-                color: statusColor(status, theme.brightness),
+                color: statusColor(status),
                 selected: selected == status,
                 onTap: () => onChanged(status),
               ),
             ),
-          ],
         ],
       ),
     );
   }
 }
 
-/// A rounded tile with a big count and a label. Selected: filled with its
-/// color. Not selected: a light tint of the same color.
-class _FilterTile extends StatelessWidget {
-  const _FilterTile({
+/// One choice of the bar: the count above the label. The chosen one is a
+/// colored pill with white text; the color slides in smoothly.
+class _FilterButton extends StatelessWidget {
+  const _FilterButton({
     required this.label,
     required this.count,
     required this.color,
@@ -74,40 +83,38 @@ class _FilterTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // White or black text on the filled tile, whichever is easier to read.
-    final textOnColor =
-        ThemeData.estimateBrightnessForColor(color) == Brightness.dark
-        ? Colors.white
-        : Colors.black;
-    final foreground = selected ? textOnColor : color;
-    final textTheme = Theme.of(context).textTheme;
-
     return Semantics(
       button: true,
       selected: selected,
-      child: Material(
-        color: selected ? color : color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Column(
-              children: [
-                Text(
-                  '$count',
-                  style: textTheme.headlineSmall?.copyWith(
-                    color: foreground,
-                    fontWeight: FontWeight.bold,
-                  ),
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque, // the whole pill is tappable
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? color : Colors.transparent,
+            borderRadius: BorderRadius.circular(25),
+          ),
+          child: Column(
+            children: [
+              Text(
+                '$count',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: selected ? Colors.white : color,
                 ),
-                Text(
-                  label,
-                  style: textTheme.labelMedium?.copyWith(color: foreground),
+              ),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: selected ? Colors.white : Colors.black54,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
