@@ -18,14 +18,19 @@ abstract final class ItemValidators {
     return null;
   }
 
-  /// The date is required. When adding, it cannot be before today.
+  /// The date is required and cannot be in the past.
+  ///
+  /// [savedDate] is the date the item already has when it is edited. An item
+  /// that has already expired may keep its own date (so its name can still
+  /// be fixed), but no other past date is accepted.
   static String? expiryDate(
     DateTime? value, {
     required DateTime today,
-    required bool isAdding,
+    DateTime? savedDate,
   }) {
     if (value == null) return 'Choose an expiry date';
-    if (isAdding && CalendarDays.between(today, value) < 0) {
+    final isPast = CalendarDays.between(today, value) < 0;
+    if (isPast && value != savedDate) {
       return 'Expiry date cannot be in the past';
     }
     return null;

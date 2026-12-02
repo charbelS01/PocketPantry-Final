@@ -76,12 +76,12 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
 
   Future<void> _pickDate(FormFieldState<DateTime> field) async {
     final today = _today;
+    final current = field.value;
     final picked = await showDatePicker(
       context: context,
-      initialDate: field.value ?? today,
-      // Adding: no past dates. Editing: an item that has already expired
-      // keeps its date, so past dates are allowed.
-      firstDate: _isAdding ? today : DateTime(2000),
+      // An expired item opens the calendar on today, the first day allowed.
+      initialDate: current == null || current.isBefore(today) ? today : current,
+      firstDate: today, // past days are greyed out
       lastDate: DateTime(today.year + 10),
     );
     if (picked != null) {
@@ -179,7 +179,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
               validator: (value) => ItemValidators.expiryDate(
                 value,
                 today: _today,
-                isAdding: _isAdding,
+                savedDate: widget.initial?.expiryDate,
               ),
               builder: (field) => InkWell(
                 onTap: () => _pickDate(field),

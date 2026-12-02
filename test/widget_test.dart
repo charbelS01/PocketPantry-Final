@@ -298,4 +298,38 @@ void main() {
     expect(find.text('Oat milk'), findsNWidgets(2));
     expect(controller.items.single.name, 'Oat milk');
   });
+
+  testWidgets('edit: a past day cannot be picked', (tester) async {
+    await startApp(tester, items: [item('Milk', 2)]); // Dec 4
+    await tester.tap(find.text('Milk'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Expiry date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1'), warnIfMissed: false); // Dec 1 is greyed
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dec 4, 2026'), findsOneWidget); // unchanged
+  });
+
+  testWidgets('edit: an expired item keeps its date and can be renamed', (
+    tester,
+  ) async {
+    final controller = await startApp(tester, items: [item('Bread', -2)]);
+    await tester.tap(find.text('Bread'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(nameField, 'Old bread');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final saved = controller.items.single;
+    expect(saved.name, 'Old bread');
+    expect(saved.expiryDate, DateTime(2026, 11, 30));
+  });
 }

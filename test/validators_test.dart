@@ -21,33 +21,41 @@ void main() {
   group('expiry date', () {
     test('is required', () {
       expect(
-        ItemValidators.expiryDate(null, today: today, isAdding: true),
+        ItemValidators.expiryDate(null, today: today),
         'Choose an expiry date',
+      );
+    });
+
+    test('today and later are accepted', () {
+      expect(ItemValidators.expiryDate(today, today: today), isNull);
+      expect(
+        ItemValidators.expiryDate(DateTime(2026, 12, 9), today: today),
+        isNull,
       );
     });
 
     test('cannot be in the past when adding', () {
       expect(
-        ItemValidators.expiryDate(
-          DateTime(2026, 12, 1),
-          today: today,
-          isAdding: true,
-        ),
+        ItemValidators.expiryDate(DateTime(2026, 12, 1), today: today),
         'Expiry date cannot be in the past',
-      );
-      expect(
-        ItemValidators.expiryDate(today, today: today, isAdding: true),
-        isNull,
       );
     });
 
-    test('a past date is kept when editing an existing item', () {
+    test('cannot be changed to a past date when editing', () {
       expect(
         ItemValidators.expiryDate(
-          DateTime(2026, 11, 20),
+          DateTime(2026, 11, 25),
           today: today,
-          isAdding: false,
+          savedDate: DateTime(2026, 12, 9),
         ),
+        'Expiry date cannot be in the past',
+      );
+    });
+
+    test('an expired item may keep its own date when edited', () {
+      final saved = DateTime(2026, 11, 20);
+      expect(
+        ItemValidators.expiryDate(saved, today: today, savedDate: saved),
         isNull,
       );
     });
