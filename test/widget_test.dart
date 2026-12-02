@@ -91,6 +91,9 @@ Future<PantryController> startApp(
 Finder get barcodeField => find.byType(TextField).at(0);
 Finder get nameField => find.byType(TextField).at(1);
 
+/// The expiry date field (tapping it opens the date picker).
+Finder get expiryField => find.byIcon(Icons.event_outlined);
+
 void main() {
   testWidgets('empty pantry: title count and empty message', (tester) async {
     await startApp(tester);
@@ -168,7 +171,7 @@ void main() {
     await tester.enterText(nameField, 'Yogurt');
 
     // Expiry date with the date picker: today is 2 Dec 2026, pick the 5th.
-    await tester.tap(find.text('Expiry date'));
+    await tester.tap(expiryField);
     await tester.pumpAndSettle();
     await tester.tap(find.text('5'));
     await tester.tap(find.text('OK'));
@@ -198,7 +201,7 @@ void main() {
     await tester.tap(find.text('Add item'));
     await tester.pumpAndSettle();
     await tester.enterText(nameField, 'Yogurt');
-    await tester.tap(find.text('Expiry date'));
+    await tester.tap(expiryField);
     await tester.pumpAndSettle();
     await tester.tap(find.text('5'));
     await tester.tap(find.text('OK'));
@@ -215,24 +218,6 @@ void main() {
 
     expect(controller.count, 1);
     expect(find.text('PocketPantry (1)'), findsOneWidget);
-  });
-
-  testWidgets('the filter is reset when the pantry becomes empty', (
-    tester,
-  ) async {
-    final controller = await startApp(tester, items: [item('Milk', 2)]);
-
-    // Show only Soon items, then delete the only one.
-    await tester.tap(find.text('Soon').first);
-    await tester.pumpAndSettle();
-    await controller.delete('Milk');
-    await tester.pumpAndSettle();
-    expect(find.text('Your pantry is empty'), findsOneWidget);
-
-    // A new OK item must be visible: the hidden filter is gone.
-    await controller.add(item('Rice', 30));
-    await tester.pumpAndSettle();
-    expect(find.text('Rice'), findsOneWidget);
   });
 
   group('barcode lookup', () {
@@ -378,7 +363,7 @@ void main() {
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Expiry date'));
+    await tester.tap(expiryField);
     await tester.pumpAndSettle();
     await tester.tap(find.text('1'), warnIfMissed: false); // Dec 1 is greyed
     await tester.tap(find.text('OK'));

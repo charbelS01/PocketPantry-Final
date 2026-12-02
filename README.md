@@ -14,7 +14,7 @@ PocketPantry records the food you have at home and shows what expires soon, so y
 | **C. Extra field** | 2+0+2+4+0+0+5+6+3 = **22**; 22 ÷ 3 = 7 remainder **1** | **Storage location**: Fridge, Freezer or Pantry, chosen from a list, shown as the word |
 
 So the status is: `daysLeft < 0` → **Expired**, `0 … 5` → **Soon**, `> 5` → **OK**.
-All three rules are in [`lib/core/config/student_rules.dart`](lib/core/config/student_rules.dart), and the ⓘ button in the app shows them.
+The three rules are explained in [`lib/core/config/student_rules.dart`](lib/core/config/student_rules.dart). Rule A is the constant there, Rule B is in [`pantry_sorter.dart`](lib/domain/pantry_sorter.dart) and Rule C in [`storage_location.dart`](lib/domain/storage_location.dart).
 
 ## Framework and why
 
@@ -49,7 +49,7 @@ Test barcodes: `3017624010701` → *Nutella* (found), `0000000000017` → *Produ
 flutter test
 ```
 
-54 tests in [`test/`](test), all passing:
+53 tests in [`test/`](test), all passing:
 
 - **Status rule:** daysLeft −1 → Expired, 0 → Soon, 5 (threshold) → Soon, 6 (threshold + 1) → OK.
 - **Sort rule:** fewest days left first; the same day is sorted A–Z (tie-break).
@@ -57,22 +57,18 @@ flutter test
 
 ## Screenshots
 
-| Empty list | List (three statuses, Rule B order) | Filter: Soon |
+| Empty list | List (three statuses, Rule B order) | Add: validation errors |
 |---|---|---|
-| <img src="docs/screenshots/empty.png" alt="Empty list" width="240"> | <img src="docs/screenshots/list.png" alt="List" width="240"> | <img src="docs/screenshots/filter_soon.png" alt="Filter Soon" width="240"> |
+| <img src="docs/screenshots/empty.png" alt="Empty list" width="240"> | <img src="docs/screenshots/list.png" alt="List" width="240"> | <img src="docs/screenshots/form_errors.png" alt="Form errors" width="240"> |
 
-| Add: validation errors | Barcode found | Barcode not found |
+| Barcode found | Barcode not found | Date picker (no past days) |
 |---|---|---|
-| <img src="docs/screenshots/form_errors.png" alt="Form errors" width="240"> | <img src="docs/screenshots/lookup_found.png" alt="Lookup found" width="240"> | <img src="docs/screenshots/lookup_not_found.png" alt="Lookup not found" width="240"> |
+| <img src="docs/screenshots/lookup_found.png" alt="Lookup found" width="240"> | <img src="docs/screenshots/lookup_not_found.png" alt="Lookup not found" width="240"> | <img src="docs/screenshots/date_picker.png" alt="Date picker" width="240"> |
 
-| Date picker (no past days) | Detail | Edit |
+| Detail | Edit | Delete dialog |
 |---|---|---|
-| <img src="docs/screenshots/date_picker.png" alt="Date picker" width="240"> | <img src="docs/screenshots/detail.png" alt="Detail" width="240"> | <img src="docs/screenshots/edit.png" alt="Edit" width="240"> |
-
-| Delete dialog | My rules |
-|---|---|
-| <img src="docs/screenshots/delete_dialog.png" alt="Delete dialog" width="240"> | <img src="docs/screenshots/rules.png" alt="My rules" width="240"> |
+| <img src="docs/screenshots/detail.png" alt="Detail" width="240"> | <img src="docs/screenshots/edit.png" alt="Edit" width="240"> | <img src="docs/screenshots/delete_dialog.png" alt="Delete dialog" width="240"> |
 
 ## One thing I would improve
 
-Scan the barcode with the camera instead of typing it (for example with `mobile_scanner`), and send a notification on the day an item becomes *Soon*. I left the camera out for now because the scanner plugin does not support Windows, and the app had to run on my teammate's Windows PC.
+Add a filter bar above the list (All, Expired, Soon, OK, each with its number of items), so the user can show only the food that expires soon. I had built one, but I took it out because the brief does not ask for it and I wanted the app to contain only the required features.
