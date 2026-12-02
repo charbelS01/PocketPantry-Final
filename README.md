@@ -20,7 +20,7 @@ The three rules are explained in [`lib/core/config/student_rules.dart`](lib/core
 
 **Flutter 3.47.3 (Dart 3.13.3)**, with standard Material 3 widgets.
 
-- One codebase runs on Android (the APK), iOS, macOS and Windows, so the same code also runs on my teammate's Windows PC.
+- One codebase runs on Android (the APK), iOS, macOS and Windows.
 - Material 3 already has every widget the brief needs: list, form fields with error messages, date picker, dropdown, dialog.
 - Hot reload made trying changes fast, and `flutter_test` covers both unit tests and widget tests.
 
