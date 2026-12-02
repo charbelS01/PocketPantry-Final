@@ -294,8 +294,8 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    // Back on the detail screen: app bar title and Name field.
-    expect(find.text('Oat milk'), findsNWidgets(2));
+    // Back on the detail screen, which shows the new name.
+    expect(find.text('Oat milk'), findsOneWidget);
     expect(controller.items.single.name, 'Oat milk');
   });
 

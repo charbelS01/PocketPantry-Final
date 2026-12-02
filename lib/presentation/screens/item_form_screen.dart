@@ -9,6 +9,7 @@ import '../../domain/item_validators.dart';
 import '../../domain/pantry_item.dart';
 import '../../domain/storage_location.dart';
 import '../pantry_controller.dart';
+import '../widgets/location_icon.dart';
 
 /// Required features 3 and 4: the add / edit form with the barcode lookup.
 ///
@@ -136,6 +137,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                     controller: _barcodeController,
                     decoration: InputDecoration(
                       labelText: 'Barcode (optional)',
+                      prefixIcon: const Icon(Icons.qr_code),
                       // "Product found", "Product not found" or
                       // "No connection, try again", under the field.
                       helperText: _lookupMessage,
@@ -146,17 +148,21 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: FilledButton(
-                    onPressed: canLookUp ? _lookUp : null,
-                    child: _lookingUp
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Look up'),
+                FilledButton.tonal(
+                  onPressed: canLookUp ? _lookUp : null,
+                  // Same height and corners as the text field next to it.
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 56),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
+                  child: _lookingUp
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Look up'),
                 ),
               ],
             ),
@@ -165,7 +171,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
             // Name: required, at most 40 characters.
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: const InputDecoration(
+                labelText: 'Name',
+                prefixIcon: Icon(Icons.label_outline),
+              ),
               maxLength: ItemValidators.maxNameLength,
               // Typing past 40 is allowed, so the error can explain the limit.
               maxLengthEnforcement: MaxLengthEnforcement.none,
@@ -183,11 +192,12 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
               ),
               builder: (field) => InkWell(
                 onTap: () => _pickDate(field),
+                borderRadius: BorderRadius.circular(14),
                 child: InputDecorator(
                   decoration: InputDecoration(
                     labelText: 'Expiry date',
                     errorText: field.errorText,
-                    suffixIcon: const Icon(Icons.calendar_today),
+                    prefixIcon: const Icon(Icons.event_outlined),
                   ),
                   isEmpty: field.value == null,
                   child: Text(
@@ -208,7 +218,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 for (final location in StorageLocation.values)
                   DropdownMenuItem(
                     value: location,
-                    child: Text(location.label),
+                    child: Row(
+                      children: [
+                        Icon(locationIcon(location)),
+                        const SizedBox(width: 12),
+                        Text(location.label),
+                      ],
+                    ),
                   ),
               ],
               onChanged: (value) => _location = value,
@@ -216,7 +232,14 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
             ),
             const SizedBox(height: 32),
 
-            FilledButton(onPressed: _save, child: const Text('Save')),
+            FilledButton.icon(
+              onPressed: _save,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              icon: const Icon(Icons.check),
+              label: const Text('Save'),
+            ),
           ],
         ),
       ),

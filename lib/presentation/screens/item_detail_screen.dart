@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../domain/expiry_status.dart';
 import '../../domain/pantry_item.dart';
 import '../pantry_controller.dart';
+import '../widgets/location_icon.dart';
 import '../widgets/status_label.dart';
 import 'item_form_screen.dart';
 
@@ -48,32 +49,74 @@ class ItemDetailScreen extends StatelessWidget {
     final status = controller.statusOf(current);
     final days = controller.daysLeftOf(current);
     final dateFormat = DateFormat.yMMMd();
+    final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(current.name)),
+      appBar: AppBar(title: const Text('Details')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _Field(label: 'Name', value: Text(current.name)),
-          _Field(
-            label: 'Status',
-            value: StatusLabel(status: status),
+          // Header: name, status and days left.
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  LocationAvatar(location: current.location, radius: 30),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(current.name, style: theme.textTheme.titleLarge),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            StatusLabel(status: status),
+                            Text(daysLeftText(days)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          _Field(
-            label: 'Expiry date',
-            value: Text(dateFormat.format(current.expiryDate)),
-          ),
-          _Field(label: 'Days left', value: Text(daysLeftText(days))),
-          _Field(
-            label: 'Storage location',
-            value: Text(current.location.label),
-          ),
-          _Field(label: 'Barcode', value: Text(current.barcode ?? 'None')),
-          _Field(
-            label: 'Added on',
-            value: Text(dateFormat.format(current.createdAt)),
+          const SizedBox(height: 12),
+
+          // The other fields, one per line.
+          Card(
+            child: Column(
+              children: [
+                _Field(
+                  icon: Icons.event_outlined,
+                  label: 'Expiry date',
+                  value: dateFormat.format(current.expiryDate),
+                ),
+                _Field(
+                  icon: locationIcon(current.location),
+                  label: 'Storage location',
+                  value: current.location.label,
+                ),
+                _Field(
+                  icon: Icons.qr_code,
+                  label: 'Barcode',
+                  value: current.barcode ?? 'None',
+                ),
+                _Field(
+                  icon: Icons.schedule_outlined,
+                  label: 'Added on',
+                  value: dateFormat.format(current.createdAt),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 24),
+
           Row(
             children: [
               Expanded(
@@ -82,6 +125,9 @@ class ItemDetailScreen extends StatelessWidget {
                     MaterialPageRoute(
                       builder: (_) => ItemFormScreen(initial: current),
                     ),
+                  ),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
                   ),
                   icon: const Icon(Icons.edit),
                   label: const Text('Edit'),
@@ -92,7 +138,8 @@ class ItemDetailScreen extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => _confirmDelete(context, current),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.error,
+                    minimumSize: const Size.fromHeight(52),
+                    foregroundColor: theme.colorScheme.error,
                   ),
                   icon: const Icon(Icons.delete),
                   label: const Text('Delete'),
@@ -106,30 +153,20 @@ class ItemDetailScreen extends StatelessWidget {
   }
 }
 
-/// One "label … value" line of the detail screen.
+/// One field of the detail screen: an icon, the value and its label.
 class _Field extends StatelessWidget {
-  const _Field({required this.label, required this.value});
+  const _Field({required this.icon, required this.label, required this.value});
 
+  final IconData icon;
   final String label;
-  final Widget value;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          Flexible(child: value),
-        ],
-      ),
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(value),
+      subtitle: Text(label),
     );
   }
 }
