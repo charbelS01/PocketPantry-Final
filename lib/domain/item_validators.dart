@@ -11,9 +11,10 @@ abstract final class ItemValidators {
   static String? name(String? value) {
     final text = value?.trim() ?? '';
     if (text.isEmpty) return 'Name is required';
-    if (text.length > maxNameLength) {
-      return 'Name must be at most $maxNameLength characters '
-          '(${text.length} now)';
+    // Count everything typed, spaces too, like the counter under the field.
+    final length = value!.length;
+    if (length > maxNameLength) {
+      return 'Name must be at most $maxNameLength characters ($length now)';
     }
     return null;
   }

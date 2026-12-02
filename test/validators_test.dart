@@ -16,6 +16,10 @@ void main() {
       expect(ItemValidators.name('a' * 40), isNull);
       expect(ItemValidators.name('a' * 41), contains('at most 40'));
     });
+
+    test('spaces count too, like the counter under the field', () {
+      expect(ItemValidators.name(' ${'a' * 40}'), contains('(41 now)'));
+    });
   });
 
   group('expiry date', () {
