@@ -20,11 +20,11 @@ class LocationAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final accent = Theme.of(context).colorScheme.primary;
     return CircleAvatar(
       radius: radius,
-      backgroundColor: colors.secondaryContainer,
-      foregroundColor: colors.onSecondaryContainer,
+      backgroundColor: accent.withValues(alpha: 0.10),
+      foregroundColor: accent,
       child: Icon(locationIcon(location), size: radius),
     );
   }

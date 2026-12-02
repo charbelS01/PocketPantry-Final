@@ -6,7 +6,7 @@ import 'presentation/pantry_controller.dart';
 import 'presentation/screens/pantry_list_screen.dart';
 
 /// The root widget: provides the controller and lookup service to every
-/// screen, and follows the system light / dark setting.
+/// screen.
 class PocketPantryApp extends StatelessWidget {
   const PocketPantryApp({
     super.key,
@@ -27,53 +27,54 @@ class PocketPantryApp extends StatelessWidget {
       child: MaterialApp(
         title: 'PocketPantry',
         debugShowCheckedModeBanner: false,
-        theme: _theme(Brightness.light),
-        darkTheme: _theme(Brightness.dark),
-        themeMode: ThemeMode.system,
+        theme: _theme(),
         home: const PantryListScreen(),
       ),
     );
   }
 }
 
-/// Material 3 theme built from one green seed color: a soft background,
-/// white rounded cards and rounded text fields. The same code builds the
-/// light and the dark theme.
-ThemeData _theme(Brightness brightness) {
+/// Colors of the app: a light blue-grey background, white cards and a
+/// blue accent.
+const _background = Color(0xFFEFF3F9);
+const _accent = Color(0xFF1E62E6);
+const _text = Color(0xFF0E1525);
+
+/// Material 3 theme built from the blue accent, with white rounded cards
+/// and rounded text fields.
+ThemeData _theme() {
   final colors = ColorScheme.fromSeed(
-    seedColor: const Color(0xFF2E7D32),
-    brightness: brightness,
+    seedColor: _accent,
+    primary: _accent,
+    surface: Colors.white,
+    onSurface: _text,
   );
-  // Cards and fields are lighter than the background in both themes.
-  final cardColor = brightness == Brightness.dark
-      ? colors.surfaceContainerHighest
-      : colors.surfaceContainerLowest;
 
   return ThemeData(
     colorScheme: colors,
-    scaffoldBackgroundColor: colors.surfaceContainer,
-    appBarTheme: AppBarTheme(
-      backgroundColor: colors.surfaceContainer,
+    scaffoldBackgroundColor: _background,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: _background,
       scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
         fontSize: 24,
         fontWeight: FontWeight.bold,
-        color: colors.onSurface,
+        color: _text,
       ),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
-      color: cardColor,
+      color: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: cardColor,
+      fillColor: Colors.white,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
     ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: colors.primary,
-      foregroundColor: colors.onPrimary,
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: _accent,
+      foregroundColor: Colors.white,
     ),
   );
 }
