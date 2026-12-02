@@ -53,7 +53,7 @@ class _PantryListScreenState extends State<PantryListScreen> {
         ],
       ),
       body: items.isEmpty
-          ? const Center(child: Text('Your pantry is empty'))
+          ? const _EmptyPantry()
           : _buildList(controller, items),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAdd,
@@ -78,7 +78,14 @@ class _PantryListScreenState extends State<PantryListScreen> {
         ),
         Expanded(
           child: visible.isEmpty
-              ? Center(child: Text('No ${_filter!.label} items'))
+              ? Center(
+                  child: Text(
+                    'No ${_filter!.label} items',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                )
               : ListView.builder(
                   // Room at the bottom so the last row is not hidden by the
                   // Add item button.
@@ -96,6 +103,41 @@ class _PantryListScreenState extends State<PantryListScreen> {
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// Shown when there are no items at all.
+class _EmptyPantry extends StatelessWidget {
+  const _EmptyPantry();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircleAvatar(
+              radius: 48,
+              backgroundColor: theme.colorScheme.primaryContainer,
+              foregroundColor: theme.colorScheme.onPrimaryContainer,
+              child: const Icon(Icons.kitchen_outlined, size: 48),
+            ),
+            const SizedBox(height: 24),
+            Text('Your pantry is empty', style: theme.textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(
+              'Tap "Add item" to add the food you have at home.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

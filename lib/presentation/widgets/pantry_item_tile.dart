@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../domain/expiry_status.dart';
 import '../../domain/pantry_item.dart';
+import 'location_icon.dart';
 import 'status_label.dart';
 
-/// One row of the list: name, status label, days text and storage location.
+/// One row of the list: location icon, name, days text, storage location
+/// and the status label.
 class PantryItemTile extends StatelessWidget {
   const PantryItemTile({
     super.key,
@@ -21,24 +23,28 @@ class PantryItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      clipBehavior: Clip.antiAlias, // keeps the tap ripple inside the corners
       child: ListTile(
-        title: Text(item.name),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              StatusLabel(status: status),
-              Text(daysLeftText(daysLeft)),
-              Text(item.location.label),
-            ],
-          ),
+        contentPadding: const EdgeInsets.fromLTRB(12, 6, 16, 6),
+        leading: LocationAvatar(location: item.location),
+        title: Text(
+          item.name,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        trailing: const Icon(Icons.chevron_right),
+        // Wrap (not Row): on a narrow screen the text moves to a new line
+        // instead of overflowing.
+        subtitle: Wrap(
+          children: [
+            Text(daysLeftText(daysLeft)),
+            Text('  ·  ', style: TextStyle(color: muted)),
+            Text(item.location.label),
+          ],
+        ),
+        trailing: StatusLabel(status: status),
         onTap: onTap,
       ),
     );
