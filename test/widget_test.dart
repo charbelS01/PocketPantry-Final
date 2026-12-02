@@ -217,6 +217,21 @@ void main() {
       expect(find.text('Choose where it is stored'), findsOneWidget);
     });
 
+    testWidgets('typing a barcode does not mark the other fields red', (
+      tester,
+    ) async {
+      await startApp(tester, server: fakeServer());
+      await tester.tap(find.text('Add item'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(barcodeField, '123');
+      await tester.pump();
+
+      expect(find.text('Name is required'), findsNothing);
+      expect(find.text('Choose an expiry date'), findsNothing);
+      expect(find.text('Choose where it is stored'), findsNothing);
+    });
+
     testWidgets('not found → "Product not found"', (tester) async {
       await lookUp(tester, fakeServer());
       expect(find.text('Product not found'), findsOneWidget);

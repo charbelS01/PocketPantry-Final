@@ -122,9 +122,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(_isAdding ? 'New item' : 'Edit item')),
+      // Each field checks itself once the user has changed it, so typing a
+      // barcode does not mark the other fields red. Save checks them all.
       body: Form(
         key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -178,6 +179,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
               maxLength: ItemValidators.maxNameLength,
               // Typing past 40 is allowed, so the error can explain the limit.
               maxLengthEnforcement: MaxLengthEnforcement.none,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: ItemValidators.name,
             ),
             const SizedBox(height: 8),
@@ -185,6 +187,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
             // Expiry date: chosen with the date picker.
             FormField<DateTime>(
               initialValue: _expiryDate,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: (value) => ItemValidators.expiryDate(
                 value,
                 today: _today,
@@ -228,6 +231,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                   ),
               ],
               onChanged: (value) => _location = value,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: ItemValidators.location,
             ),
             const SizedBox(height: 32),
