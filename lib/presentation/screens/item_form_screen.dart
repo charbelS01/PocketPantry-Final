@@ -214,25 +214,58 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
             const SizedBox(height: 24),
 
             // Rule C: storage location, chosen from a list.
-            DropdownButtonFormField<StorageLocation>(
-              initialValue: _location,
-              decoration: const InputDecoration(labelText: 'Storage location'),
-              items: [
-                for (final location in StorageLocation.values)
-                  DropdownMenuItem(
-                    value: location,
-                    child: Row(
-                      children: [
-                        Icon(locationIcon(location)),
-                        const SizedBox(width: 12),
-                        Text(location.label),
-                      ],
-                    ),
+            // In the open list Flutter shades the chosen place, and the
+            // first one while nothing is chosen. Shade only a real choice,
+            // in light blue.
+            Theme(
+              data: Theme.of(context).copyWith(
+                focusColor: _location == null
+                    ? Colors.transparent
+                    : Theme.of(context).colorScheme.primary
+                          .withValues(alpha: 0.08),
+              ),
+              child: DropdownButtonFormField<StorageLocation>(
+                initialValue: _location,
+                decoration: InputDecoration(
+                  labelText: 'Storage location',
+                  // Like the other fields: an icon on the left, here the icon
+                  // of the chosen place.
+                  prefixIcon: Icon(
+                    _location == null
+                        ? Icons.place_outlined
+                        : locationIcon(_location!),
                   ),
-              ],
-              onChanged: (value) => _location = value,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              validator: ItemValidators.location,
+                ),
+                // Same text style as the other fields.
+                style: Theme.of(context).textTheme.bodyLarge,
+                icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                // The list that opens: white with rounded corners, each place
+                // with its round icon badge.
+                dropdownColor: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                items: [
+                  for (final location in StorageLocation.values)
+                    DropdownMenuItem(
+                      value: location,
+                      child: Row(
+                        children: [
+                          LocationAvatar(location: location, radius: 18),
+                          const SizedBox(width: 12),
+                          Text(location.label),
+                        ],
+                      ),
+                    ),
+                ],
+                // Inside the field only the word is shown: its icon is
+                // already the prefix icon.
+                selectedItemBuilder: (context) => [
+                  for (final location in StorageLocation.values)
+                    Text(location.label),
+                ],
+                onChanged: (value) => setState(() => _location = value),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: ItemValidators.location,
+              ),
             ),
             const SizedBox(height: 32),
 
