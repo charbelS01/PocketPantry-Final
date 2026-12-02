@@ -40,6 +40,9 @@ class _PantryListScreenState extends State<PantryListScreen> {
   Widget build(BuildContext context) {
     final controller = context.watch<PantryController>();
     final items = controller.items; // already in Rule B order
+    // With no items the filter bar is hidden, so forget the filter too.
+    // Otherwise a new item could be hidden by a filter nobody can see.
+    if (items.isEmpty) _filter = null;
 
     return Scaffold(
       appBar: AppBar(

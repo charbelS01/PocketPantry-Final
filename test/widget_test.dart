@@ -217,6 +217,24 @@ void main() {
     expect(find.text('PocketPantry (1)'), findsOneWidget);
   });
 
+  testWidgets('the filter is reset when the pantry becomes empty', (
+    tester,
+  ) async {
+    final controller = await startApp(tester, items: [item('Milk', 2)]);
+
+    // Show only Soon items, then delete the only one.
+    await tester.tap(find.text('Soon').first);
+    await tester.pumpAndSettle();
+    await controller.delete('Milk');
+    await tester.pumpAndSettle();
+    expect(find.text('Your pantry is empty'), findsOneWidget);
+
+    // A new OK item must be visible: the hidden filter is gone.
+    await controller.add(item('Rice', 30));
+    await tester.pumpAndSettle();
+    expect(find.text('Rice'), findsOneWidget);
+  });
+
   group('barcode lookup', () {
     Future<void> lookUp(WidgetTester tester, http.Client server) async {
       await startApp(tester, server: server);
