@@ -36,13 +36,44 @@ class PocketPantryApp extends StatelessWidget {
   }
 }
 
-/// Standard Material 3 theme built from one green seed color.
+/// Material 3 theme built from one green seed color: a soft background,
+/// white rounded cards and rounded text fields. The same code builds the
+/// light and the dark theme.
 ThemeData _theme(Brightness brightness) {
-  return ThemeData(
-    colorSchemeSeed: Colors.green,
+  final colors = ColorScheme.fromSeed(
+    seedColor: const Color(0xFF2E7D32),
     brightness: brightness,
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
+  );
+  // Cards and fields are lighter than the background in both themes.
+  final cardColor = brightness == Brightness.dark
+      ? colors.surfaceContainerHighest
+      : colors.surfaceContainerLowest;
+
+  return ThemeData(
+    colorScheme: colors,
+    scaffoldBackgroundColor: colors.surfaceContainer,
+    appBarTheme: AppBarTheme(
+      backgroundColor: colors.surfaceContainer,
+      scrolledUnderElevation: 0,
+      titleTextStyle: TextStyle(
+        fontSize: 24,
+        fontWeight: FontWeight.bold,
+        color: colors.onSurface,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: cardColor,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: cardColor,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: colors.primary,
+      foregroundColor: colors.onPrimary,
     ),
   );
 }
